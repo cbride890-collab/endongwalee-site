@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Endongwalee</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        .artikel { background: white; padding: 30px; margin-bottom: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #007bff; margin-top: 0; }
+        p { color: #333; white-space: pre-wrap; font-size: 1.1em; }
+        .waktu { font-size: 0.8em; color: #888; display: block; margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>Berita Terkini Endongwalee</h1>
+    <div id="container-artikel">Memuat artikel...</div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        // MASUKKAN CONFIG ANDA DI SINI
+        const firebaseConfig = {
+            apiKey: "AIzaSy...", 
+            authDomain: "endongwalee-cms.firebaseapp.com",
+            projectId: "endongwalee-cms",
+            storageBucket: "endongwalee-cms.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Mengambil data dan menyesuaikan dengan nama field di Firebase Anda
+        db.collection("artikel").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+            const container = document.getElementById('container-artikel');
+            container.innerHTML = ""; 
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                
+                // Format tanggal dari createdAt
+                let tanggal = "";
+                if(data.createdAt) {
+                    tanggal = data.createdAt.toDate().toLocaleString('id-ID');
+                }
+
+                const html = `
+                    <div class="artikel">
+                        <h2>${data.title || "Tanpa Judul"}</h2>
+                        <p>${data.content || "Tanpa Isi"}</p>
+                        <span class="waktu">Diposting: ${tanggal}</span>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }, (error) => {
+            console.error("Error:", error);
+            document.getElementById('container-artikel').innerHTML = "Gagal memuat: " + error.message;
+        });
+    </script>
+</body>
+</html>

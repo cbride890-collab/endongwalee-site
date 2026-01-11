@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Produk | Endongwalee</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root { --navy: #000080; --gold: #ffcc00; }
+        body { background-color: #f4f7f9; font-family: 'Poppins', sans-serif; }
+        .navbar { background-color: var(--navy); border-bottom: 4px solid var(--gold); }
+        .product-card { border: none; border-radius: 15px; transition: 0.3s; background: white; height: 100%; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .product-img { height: 200px; object-fit: cover; border-radius: 15px 15px 0 0; background: #eee; }
+        .price-tag { color: var(--navy); font-weight: bold; font-size: 1.2rem; }
+        .btn-wa { background-color: #25d366; color: white; border-radius: 10px; font-weight: 600; border: none; }
+        .btn-wa:hover { background-color: #128c7e; color: white; }
+        .badge-cat { position: absolute; top: 10px; left: 10px; background: rgba(0,0,128,0.8); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">ENDONG<span class="text-warning">WALEE</span></a>
+            <a href="index.html" class="btn btn-outline-light btn-sm">Login Member</a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-navy">Katalog Produk & Jasa</h2>
+            <p class="text-muted">Temukan berbagai produk unggulan dari mitra kami</p>
+        </div>
+
+        <div id="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Memuat produk...</p>
+        </div>
+
+        <div class="row g-4" id="produkContainer">
+            </div>
+    </div>
+
+    <script>
+        // MASUKKAN URL APPS SCRIPT ANDA DI SINI
+        const DATABASE_URL = "https://script.google.com/macros/s/AKfycbxXEZAfLTVF413IBQz-ttiFHPjAKzYvueY613A77t7M0wQ6X1isx-qQfQcyHFDU-GxqMQ/exec";
+
+        async function muatProduk() {
+            try {
+                // Mengambil data dengan action=read_produk
+                const response = await fetch(`${DATABASE_URL}?action=read_produk`);
+                const data = await response.json();
+                
+                const container = document.getElementById('produkContainer');
+                const loading = document.getElementById('loading');
+                loading.style.display = 'none';
+
+                if (data.length === 0) {
+                    container.innerHTML = `<div class="text-center"><h5>Belum ada produk yang diposting.</h5></div>`;
+                    return;
+                }
+
+                data.forEach(item => {
+                    const card = `
+                        <div class="col-md-3 col-6">
+                            <div class="card product-card">
+                                <span class="badge-cat">${item.kategori}</span>
+                                <img src="${item.gambar}" class="card-img-top product-img" alt="${item.nama}" onerror="this.src='https://placehold.co/400x400?text=Foto+Tidak+Ada'">
+                                <div class="card-body">
+                                    <h6 class="fw-bold mb-1 text-truncate">${item.nama}</h6>
+                                    <p class="price-tag mb-2">Rp ${parseInt(item.harga).toLocaleString('id-ID')}</p>
+                                    <p class="small text-muted text-truncate">${item.deskripsi}</p>
+                                    <a href="https://wa.me/6288970258730?text=Halo%20Admin,%20saya%20tertarik%20dengan%20${encodeURIComponent(item.nama)}" target="_blank" class="btn btn-wa w-100">
+                                        <i class="bi bi-whatsapp me-2"></i>Pesan
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += card;
+                });
+            } catch (error) {
+                console.error("Gagal memuat data:", error);
+                document.getElementById('loading').innerHTML = "<p class='text-danger'>Gagal memuat produk. Pastikan Apps Script sudah di-deploy sebagai 'Anyone'.</p>";
+            }
+        }
+
+        // Jalankan fungsi saat halaman dibuka
+        muatProduk();
+    </script>
+</body>
+</html>
